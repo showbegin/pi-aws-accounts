@@ -4,7 +4,7 @@ A [Pi](https://pi.dev) extension that gives the agent **one safe, visible contro
 
 - `/aws-switch <env>` — switch the active AWS profile **and** kube context together, live, mid-session. No restart, no `--profile` on every command.
 - A persistent **status indicator** showing the active env / profile / context — so you (and the model) always know which account is live.
-- A **prod guardrail** — when a prod env is active, mutating `aws` / `kubectl` / `helm` commands require confirmation before the agent can run them.
+- A **prod guardrail** — when a prod env is active, mutating `aws` / `kubectl` / `helm` commands require confirmation before the agent can run them. It re-checks the *live* context on every command, so a switch made even in a separate terminal can't slip past.
 
 ## Why this exists
 
@@ -62,7 +62,7 @@ The extension loads cleanly even with nothing configured, and **never throws int
 
 If no `prodAccounts` are configured, the guard is **disabled and tells you so on startup** — it never guesses prod from a cluster name. You mark prod explicitly by account id, and an env is guarded when its account is in `prodAccounts` (or it sets `"prod": true` directly). When a prod env is active, any cloud command that isn't clearly read-only requires confirmation (fail-safe: unrecognized commands are treated as needing confirmation), and if the guard's own logic errors it **blocks** rather than silently allowing.
 
-The guard checks the **live** kube context at the moment each cloud command runs — it reads `kubectl config current-context` (and honors an inline `use-context` in the command itself). So it validates against the real context no matter how it was set: at session start, by the model switching via bash (even chained as `use-context prod && kubectl delete …`), or from a *different* terminal. The honest residual limit is a context it can't map to a known prod env — an unmapped context can't be judged prod.
+**The guard validates the real context on every command — even if it was switched in another terminal.** It reads the live `kubectl config current-context` at the moment each cloud command runs (and honors an inline `use-context` in the command itself) rather than trusting cached state, so it can't be dodged by starting a session already on prod, by the model switching itself via bash (even chained as `use-context prod && kubectl delete …`), or by a switch made in a separate shell outside Pi. The one honest limit: a context it can't map to a known prod env can't be judged prod.
 
 ## Security
 
