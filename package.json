@@ -8,6 +8,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/showbegin/pi-aws-accounts.git" },
   "bugs": { "url": "https://github.com/showbegin/pi-aws-accounts/issues" },
   "homepage": "https://github.com/showbegin/pi-aws-accounts#readme",
+  "publishConfig": { "access": "public" },
   "keywords": ["pi-package", "pi-extension", "aws", "eks", "kubectl", "devops", "guardrail"],
   "pi": {
     "extensions": ["./src/index.ts"]
